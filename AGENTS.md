@@ -57,6 +57,14 @@ Mỗi chức năng nghiệp vụ độc lập được thiết kế tương ứn
      ```
    - Thực thi SQL qua script chuẩn: `d:\HRM\scripts\execute_sql.ps1`.
 
+5. **Quy Ước Giới Hạn Số Cột Tối Đa Cho Mỗi Bảng (BẮT BUỘC):**
+   - **Ngưỡng khuyến nghị (Soft Limit):** Mỗi bảng nghiệp vụ chỉ nên chứa **≤ 25 cột** (đã tính khóa chính và các cột hệ thống `CreatedAt`, `CreatedBy`, `UpdatedAt`, `UpdatedBy`, `UseFlag`).
+   - **Ngưỡng trần tối đa (Hard Limit):** Tuyệt đối **≤ 30 cột / bảng**. Mọi thiết kế bảng mới hoặc mở rộng bảng cũ vượt quá **30 cột** đều bị xem là thiếu chuyên nghiệp (God Table / Flat Excel Anti-pattern) và **bắt buộc phải tách bảng**.
+   - **Nguyên tắc tách bảng chuẩn hóa:**
+     - **CẤM nhồi cột 1-N theo số thứ tự** (`Child1..3`, `Contract1..3`, `Phone1..3`...) vào bảng cha — phải tách thành bảng con `1-N`.
+     - **Tách bảng `1-1` theo ngữ cảnh & độ nhạy cảm:** Hồ sơ cá nhân mở rộng, Thông tin lương/phụ cấp, Bảo hiểm/Ngân hàng tách khỏi bảng nhân sự lõi; kết nối bằng khóa ngoại (`EmployeeId`) và dùng View tổng hợp (như `dbo.VW_HR_Employees`) khi cần truy vấn liên bảng.
+     - **Tách bảng lịch sử biến động:** Đánh giá, điều chuyển, thai sản, hợp đồng, tăng lương phải lưu ở bảng riêng theo dòng thời gian thay vì ghi đè trên bảng gốc.
+
 ---
 
 ## 3. Quy Chuẩn Backend (.NET 8 & Dapper)
